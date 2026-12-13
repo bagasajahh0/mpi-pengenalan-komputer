@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPI Pengenalan Komputer - Media Pembelajaran Interaktif</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-brand" onclick="navigateTo('home')">
+      <span class="logo-icon">💻</span>
+      <div>
+        <h1>EduKomp <span>MPI</span></h1>
+        <small>Media Pembelajaran Interaktif</small>
+      </div>
+    </div>
+
+    <nav class="nav-links" id="navLinks">
+      <button class="nav-btn active" data-target="home" onclick="navigateTo('home')">🏠 Beranda</button>
+      <button class="nav-btn" data-target="materi" onclick="navigateTo('materi')">📚 4 Bab Materi</button>
+      <button class="nav-btn" data-target="kuis" onclick="navigateTo('kuis')">📝 Kuis Evaluasi</button>
+      <button class="nav-btn" data-target="game" onclick="navigateTo('game')">🎮 Mini Game</button>
+      <button class="nav-btn" data-target="profil" onclick="navigateTo('profil')">👨‍💻 Profil Pembuat</button>
+    </nav>
+
+    <div class="progress-pill" title="Progres Belajar Anda">
+      <span>Progres: <strong id="globalProgressText">0%</strong></span>
+      <div class="mini-bar"><div id="globalProgressBar"></div></div>
+    </div>
+    <div class="bgm-control">
+  <button type="button" id="btnToggleBgm" class="btn btn-small btn-secondary" onclick="toggleBgm()">🎵 Backsound: Off</button>
+  <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.3" title="Atur Volume Backsound" onchange="setBgmVolume(this.value)" />
+  <audio id="bgmAudio" src="audio/backsound.mp3" loop preload="auto"></audio>
+</div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== HALAMAN BERANDA ==================== -->
+    <section id="page-home" class="page active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="badge">Informatika & Literasi Digital</span>
+          <h2>Kuasai Dasar-Dasar Sistem Komputer Secara Interaktif</h2>
+          <p>
+            Pelajari 4 bab materi komprehensif mulai dari sejarah evolusi komputer, arsitektur perangkat keras, ekosistem perangkat lunak, hingga peran brainware & keamanan siber. Setiap bab dilengkapi video penjelasan, terhubung langsung dengan bank soal kuis, dan uji ketangkasan di Mini Game.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="navigateTo('materi')">🚀 Mulai Belajar Bab 1</button>
+            <button class="btn btn-secondary" onclick="navigateTo('kuis')">📝 Langsung Kuis</button>
+            <button class="btn btn-accent" onclick="navigateTo('game')">🎮 Mainkan Game</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="floating-box">
+            <div class="chip">CPU + RAM</div>
+            <div class="chip">OS & Apps</div>
+            <div class="chip">Brainware</div>
+            <div class="chip">4 Video Bab</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Peta Pembelajaran (4 Bab Terintegrasi)</h3>
+      <div class="chapter-grid" id="homeChapterCards"></div>
+    </section>
+
+    <!-- ==================== HALAMAN 4 BAB MATERI ==================== -->
+    <section id="page-materi" class="page">
+      <div class="materi-layout">
+        <!-- Sidebar Daftar Bab -->
+        <aside class="chapter-sidebar">
+          <h3>Daftar Bab</h3>
+          <div id="chapterTabs" class="chapter-tab-list"></div>
+          <div class="sidebar-tip">
+            💡 <strong>Info Keterkaitan:</strong> Semua istilah yang dicetak tebal pada materi di samping adalah kunci jawaban untuk <strong>Kuis</strong> dan <strong>Mini Game</strong>.
+          </div>
+        </aside>
+
+        <!-- Konten Bab Aktif -->
+        <article class="chapter-content-card">
+          <div class="chapter-header">
+            <div>
+              <span class="badge" id="chapBadge">BAB 1</span>
+              <h2 id="chapTitle">Judul Bab</h2>
+              <p id="chapSubtitle" class="subtitle"></p>
+            </div>
+            <button id="btnCompleteChapter" class="btn btn-success" onclick="toggleChapterComplete()">
+              ✅ Tandai Bab Selesai
+            </button>
+          </div>
+
+          <!-- PEMUTAR VIDEO PENJELASAN BAB -->
+          <div class="video-box">
+            <div class="video-toolbar">
+              <div class="video-tabs">
+                <button id="btnModeSim" class="vtab active" onclick="switchVideoMode('simulasi')">📝 Penjelasan Singkat Video</button>
+                <button id="btnModeYt" class="vtab" onclick="switchVideoMode('youtube')">▶️ Video Penjelasan Bab</button>
+              </div>
+            </div>
+
+            <!-- Mode 1 (Default Awal): Penjelasan Singkat Video -->
+            <div id="simVideoPlayer" class="sim-player">
+              <div class="sim-screen" id="simScreen">
+                <div class="sim-slide-badge" id="simSlideBadge">Poin 1 / 4</div>
+                <div class="sim-icon" id="simIcon">🖥️</div>
+                <h4 id="simSlideTitle">Judul Poin Video</h4>
+                <p id="simSlideText">Ringkasan penjelasan video...</p>
+                <div class="sim-caption-bar">
+                  <span class="rec-dot"></span> <span id="simNarration">Ringkasan poin utama video...</span>
+                </div>
+              </div>
+              <div class="sim-controls">
+                <button id="btnPlayPauseSim" class="btn btn-small btn-primary" onclick="toggleSimPlay()">⏸️ Jeda</button>
+                <button class="btn btn-small btn-secondary" onclick="prevSimSlide()">⏮️ Sebelumnya</button>
+                <button class="btn btn-small btn-secondary" onclick="nextSimSlide()">⏭️ Berikutnya</button>
+                <div class="sim-progress-wrap">
+                  <div class="sim-progress-fill" id="simProgressFill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode 2: Video Penjelasan Lokal (.mp4) -->
+            <div id="ytVideoPlayer" class="yt-player" style="display:none;">
+              <video id="localVideoPlayer" controls preload="metadata" style="width:100%; max-height:400px; display:block; background:#000;">
+                <source id="localVideoSource" src="" type="video/mp4" />
+                Browser kamu tidak mendukung pemutar video HTML5.
+              </video>
+            </div>
+          </div>
+
+          <!-- MATERI PENJELASAN PANJANG -->
+          <div id="chapLongContent" class="long-article"></div>
+
+          <!-- Navigasi Antar Bab -->
+          <div class="chapter-footer-nav">
+            <button id="btnPrevChap" class="btn btn-secondary" onclick="changeChapter(-1)">⬅️ Bab Sebelumnya</button>
+            <button class="btn btn-accent" onclick="navigateTo('kuis')">📝 Uji Pemahaman di Kuis</button>
+            <button id="btnNextChap" class="btn btn-primary" onclick="changeChapter(1)">Bab Selanjutnya ➡️</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN KUIS INTERAKTIF ==================== -->
+    <section id="page-kuis" class="page">
+      <div class="quiz-wrapper">
+        <!-- Layar Awal Kuis -->
+        <div id="quizStartScreen" class="card-center">
+          <span class="badge">Evaluasi 4 Bab (12 Soal)</span>
+          <h2>Kuis Komprehensif Pengenalan Komputer</h2>
+          <p>
+            Soal-soal kuis ini diambil langsung dari materi mendalam pada <strong>Bab 1 hingga Bab 4</strong>. Setiap bab diwakili oleh 3 soal analisis dan pemahaman konsep. Waktu pengerjaan adalah <strong>5 menit</strong>.
+          </p>
+          <button class="btn btn-primary btn-lg" onclick="startQuiz()">🚀 Mulai Mengerjakan Kuis</button>
+        </div>
+
+        <!-- Layar Soal Aktif -->
+        <div id="quizActiveScreen" style="display:none;">
+          <div class="quiz-topbar">
+            <span class="badge" id="quizQuestionCounter">Soal 1 / 12</span>
+            <span class="chapter-ref-tag" id="quizChapterRef">Referensi: Bab 1</span>
+            <span class="timer-pill">⏱️ <strong id="quizTimer">05:00</strong></span>
+          </div>
+
+          <div class="quiz-card">
+            <h3 id="quizQuestionText">Pertanyaan akan muncul di sini...</h3>
+            <div id="quizOptions" class="options-list"></div>
+            <div id="quizExplanation" class="explanation-box" style="display:none;"></div>
+            <div class="quiz-actions">
+              <button id="btnNextQuestion" class="btn btn-primary" style="display:none;" onclick="nextQuestion()">
+                Soal Berikutnya ➡️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layar Hasil Kuis -->
+        <div id="quizResultScreen" style="display:none;" class="card-center">
+          <div class="certificate-box">
+            <div class="cert-border">
+              <span class="cert-tag">HASIL EVALUASI PEMBELAJARAN MPI</span>
+              <h2 id="certPredicateTitle" class="cert-name">Luar Biasa!</h2>
+              <p>Kamu telah menyelesaikan Evaluasi Pengenalan Komputer (Bab 1 - Bab 4) dengan perolehan skor:</p>
+              <div class="cert-score" id="certFinalScore">100</div>
+              <p id="certSummaryText" class="cert-detail"></p>
+            </div>
+          </div>
+          <div class="hero-actions" style="justify-content:center; margin-top:20px;">
+            <button class="btn btn-primary" onclick="startQuiz()">🔄 Ulangi Kuis</button>
+            <button class="btn btn-accent" onclick="navigateTo('game')">🎮 Lanjut ke Mini Game</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN MINI GAME ==================== -->
+    <section id="page-game" class="page">
+      <div class="game-header-card">
+        <div>
+          <span class="badge">Mini Game Edukatif</span>
+          <h2>Sortir Cepat: Klasifikasi Ekosistem Komputer</h2>
+          <p>Kelompokkan komponen yang muncul ke dalam 4 kategori dari materi <strong>Bab 1 – Bab 4</strong> sebelum waktu habis!</p>
+        </div>
+        <div class="game-stats">
+          <div class="stat-box"><span>Skor</span><strong id="gameScore">0</strong></div>
+          <div class="stat-box"><span>Kombo</span><strong id="gameCombo">0x</strong></div>
+          <div class="stat-box"><span>Nyawa</span><strong id="gameLives">❤️❤️❤️</strong></div>
+          <div class="stat-box"><span>Waktu</span><strong id="gameTime">60s</strong></div>
+        </div>
+      </div>
+
+      <div id="gameStartPanel" class="card-center">
+        <h3>Cara Bermain</h3>
+        <p>
+          Sebuah komponen atau istilah dari Bab 1–4 akan muncul di tengah layar. Klik tombol kategori yang paling tepat:
+          <strong>1) Sejarah & Generasi (Bab 1)</strong>, <strong>2) Hardware (Bab 2)</strong>, <strong>3) Software (Bab 3)</strong>, atau <strong>4) Brainware & Keamanan (Bab 4)</strong>.
+        </p>
+        <button class="btn btn-accent btn-lg" onclick="startGame()">🎮 Mulai Game Sekarang</button>
+      </div>
+
+      <div id="gamePlayPanel" style="display:none;">
+        <div class="game-arena">
+          <div class="item-card" id="gameItemCard">
+            <span class="item-emoji" id="gameItemEmoji">🖥️</span>
+            <h3 id="gameItemName">Nama Komponen</h3>
+            <p id="gameItemClue">Petunjuk singkat komponen...</p>
+          </div>
+
+          <div class="game-feedback" id="gameFeedback">Pilih kategori yang sesuai di bawah ini!</div>
+
+          <div class="bucket-grid">
+            <button class="bucket-btn b-bab1" onclick="answerGame('bab1')">
+              <span class="b-icon">🏛️</span>
+              <strong>Sejarah & Generasi</strong>
+              <small>Materi Bab 1</small>
+            </button>
+            <button class="bucket-btn b-bab2" onclick="answerGame('bab2')">
+              <span class="b-icon">⚙️</span>
+              <strong>Hardware (Perangkat Keras)</strong>
+              <small>Materi Bab 2</small>
+            </button>
+            <button class="bucket-btn b-bab3" onclick="answerGame('bab3')">
+              <span class="b-icon">💿</span>
+              <strong>Software (Perangkat Lunak)</strong>
+              <small>Materi Bab 3</small>
+            </button>
+            <button class="bucket-btn b-bab4" onclick="answerGame('bab4')">
+              <span class="b-icon">🛡️</span>
+              <strong>Brainware & Keamanan</strong>
+              <small>Materi Bab 4</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameOverPanel" style="display:none;" class="card-center">
+        <span class="badge">Permainan Selesai</span>
+        <h2 id="gameOverTitle">Hebat!</h2>
+        <p id="gameOverDesc">Skor akhir kamu adalah 0 poin.</p>
+        <button class="btn btn-primary" onclick="startGame()">🔄 Main Lagi</button>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN PROFIL PEMBUAT ==================== -->
+    <section id="page-profil" class="page">
+      <div class="profile-card">
+        <img src="foto-profil.jpg" alt="Foto Profil Pembuat" class="profile-photo" />
+        <div class="profile-info">
+          <span class="badge">Profil Pembuat Media</span>
+          <h2>Nama Lengkap Kamu</h2>
+          <p class="prof-role">Pelajar / Mahasiswa Pengembang Media Pembelajaran</p>
+          <p class="prof-bio">
+            Media Pembelajaran Interaktif (MPI) Pengenalan Komputer ini dibuat untuk membantu teman-teman memahami konsep dasar sistem komputer secara terstruktur melalui materi lengkap 4 bab, video penjelasan, evaluasi kuis, dan mini game edukatif.
+          </p>
+
+          <div class="prof-details-grid">
+            <div><strong>Sekolah / Kampus:</strong> <span>Nama Sekolah / Universitas Kamu</span></div>
+            <div><strong>Kelas / Jurusan:</strong> <span>Informatika / Rekayasa Perangkat Lunak</span></div>
+            <div><strong>Email Kontak:</strong> <span>emailkamu@example.com</span></div>
+            <div><strong>Tahun Pembuatan:</strong> <span>2026</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>SEMANGAT BELAJARNYA YA</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
